@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests with AddressSanitizer and UBSan
+        run: |
+          cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -fsanitize=address,undefined -Iinclude tests/test_arena.c src/arena.c -o test_arena
+          ./test_arena
+      - name: Run release benchmark
+        run: |
+          cc -std=c11 -O3 -Wall -Wextra -Wpedantic -Iinclude src/bench.c src/arena.c -o bench_arena
+          ./bench_arena
